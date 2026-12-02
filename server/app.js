@@ -202,8 +202,12 @@ export function createApp(config, pool) {
   app.use('/api', csrfGuard)
 
   app.get('/api/health', async (req, res) => {
-    await pool.query('SELECT 1')
-    res.json({ status: 'ok', time: new Date().toISOString() })
+    try {
+      await pool.query('SELECT 1')
+      res.json({ status: 'ok', time: new Date().toISOString() })
+    } catch {
+      res.status(503).json({ error: 'PostgreSQL is unavailable. Check DATABASE_URL and start the database service.' })
+    }
   })
 
   app.get('/api/auth/csrf', (req, res) => {

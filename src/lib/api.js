@@ -16,17 +16,26 @@ export async function api(path, options = {}) {
     headers['X-CSRF-Token'] = await getCsrfToken()
   }
 
-  const response = await fetch(`/api${path}`, {
-    ...options,
-    method,
-    headers,
-    credentials: 'include',
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  })
+  let response
+  try {
+    response = await fetch(`/api${path}`, {
+      ...options,
+      method,
+      headers,
+      credentials: 'include',
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    })
+  } catch {
+    throw new Error('The API is unreachable. Start the API service and check its PostgreSQL connection.')
+  }
   if (response.status === 204) return null
-  const result = await response.json().catch(() => ({}))
+  const isJson = response.headers.get('content-type')?.includes('application/json')
+  const result = isJson ? await response.json().catch(() => ({})) : {}
   if (!response.ok) {
     if (response.status === 401) csrfToken = undefined
+    if (response.status >= 500 && !isJson) {
+      throw new Error('The API is unavailable. Configure DATABASE_URL and SESSION_SECRET in .env, start PostgreSQL, then run npm run db:migrate.')
+    }
     throw new Error(result.error || 'The request could not be completed.')
   }
   return result
