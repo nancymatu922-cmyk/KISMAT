@@ -5,9 +5,10 @@ import { createPool } from './db.js'
 
 const pool = createPool(loadConfig())
 const schema = await readFile(new URL('./schema.sql', import.meta.url), 'utf8')
-const client = await pool.connect()
+let client
 
 try {
+  client = await pool.connect()
   await client.query('BEGIN')
   await client.query(schema)
   await client.query(
@@ -17,10 +18,13 @@ try {
   await client.query('COMMIT')
   console.info('Database schema is up to date.')
 } catch (error) {
-  await client.query('ROLLBACK')
-  console.error('Database migration failed', error)
+  if (client) await client.query('ROLLBACK').catch(() => {})
+  const message = error.code === 'ECONNREFUSED'
+    ? 'PostgreSQL is not reachable at DATABASE_URL. Start the database service and retry.'
+    : error.message
+  console.error('Database migration failed:', message)
   process.exitCode = 1
 } finally {
-  client.release()
+  client?.release()
   await pool.end()
 }
