@@ -1,4 +1,6 @@
-# Ledger & Co. Business Back Office
+# BiznaSpace
+
+Ledger & Co. Business Back Office
 
 A full-stack business workspace for Kenyan small businesses. The React frontend uses a Node.js/Express API and PostgreSQL for authentication and persistent customer, inventory, invoice, payment, expense, reporting, settings, and membership data. Monetary values use KES, and the workspace clock uses its configured IANA timezone (Africa/Nairobi by default).
 
@@ -11,21 +13,27 @@ A full-stack business workspace for Kenyan small businesses. The React frontend 
 ## Project structure
 
 ```text
-server/
-  app.js                 Express middleware and route composition
-  routes/                Auth, customers, products, invoices, expenses, reports, settings, users, integrations
-  middleware/            Session, CSRF, authorization, and audit helpers
-  lib/                   Validation schemas, money helpers, and database errors
-  db.js config.js         PostgreSQL pool and validated runtime configuration
-  schema.sql migrate.js   Database schema and migration runner
-src/
-  App.jsx                Application bootstrap and identity state
-  components/            Shared forms, tables, dialogs, icons, and content blocks
-  features/              Auth, workspace, dashboard, invoices, reports, settings, users, integrations
-  hooks/ lib/             Shared clock hook, API client, and display formatting
+BiznaSpace/
+├── Backend/
+│   ├── routes/            API features: auth, customers, invoices, inventory, reports, settings
+│   ├── middleware/        Sessions, CSRF, authorization, and audit helpers
+│   ├── lib/               Validation, money, and database error helpers
+│   ├── app.js             Express app composition
+│   ├── index.js           API process entry point
+│   ├── db.js config.js    PostgreSQL pool and runtime configuration
+│   └── schema.sql         Database schema and migration runner
+├── Frontend/
+│   ├── src/features/      Auth, workspace, dashboard, invoices, reports, and settings
+│   ├── src/components/    Shared forms, tables, dialogs, and icons
+│   ├── src/hooks/         Shared React hooks
+│   ├── src/lib/           API client and display formatting
+│   ├── public/            Static assets
+│   └── vite.config.js     Frontend dev server and production build
+├── package.json           Workspace commands and shared dependencies
+└── README.md
 ```
 
-Feature endpoints are registered in focused route modules. Shared database and session middleware live outside those modules, and the React shell delegates page behavior to feature screens.
+The repository root is the BiznaSpace workspace. Backend and Frontend have separate ownership boundaries, while the root package manages shared dependencies and development commands. Feature endpoints are registered in focused route modules, and the React shell delegates page behavior to feature screens.
 
 ## Local setup
 

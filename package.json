@@ -1,17 +1,17 @@
 {
-  "name": "project-1",
+  "name": "biznaspace",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "concurrently \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "node --watch server/index.js",
-    "dev:web": "vite",
-    "start": "node server/index.js",
-    "build": "vite build",
+    "dev:api": "node --watch Backend/index.js",
+    "dev:web": "vite --config Frontend/vite.config.js",
+    "start": "node Backend/index.js",
+    "build": "vite build --config Frontend/vite.config.js",
     "lint": "oxlint",
     "preview": "vite preview",
-    "db:migrate": "node server/migrate.js",
+    "db:migrate": "node Backend/migrate.js",
     "test": "node --test"
   },
   "dependencies": {
