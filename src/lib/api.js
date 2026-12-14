@@ -1,9 +1,29 @@
 let csrfToken
 
 async function getCsrfToken() {
-  const response = await fetch('/api/auth/csrf', { credentials: 'include' })
-  const result = await response.json()
-  if (!response.ok) throw new Error(result.error || 'Could not start a secure session.')
+  let response
+  try {
+    response = await fetch('/api/auth/csrf', { credentials: 'include' })
+  } catch {
+    throw new Error('The API is unreachable. Start the API service and check its PostgreSQL connection.')
+  }
+  const isJson = response.headers.get('content-type')?.includes('application/json')
+  const result = isJson ? await response.json().catch(() => ({})) : {}
+  if (!response.ok) {
+    if (response.status >= 500) {
+      try {
+        const health = await fetch('/api/health', { credentials: 'include' })
+        const status = await health.json().catch(() => ({}))
+        if (status.error) throw new Error(status.error)
+      } catch (healthError) {
+        if (healthError instanceof Error && healthError.message !== 'Failed to fetch') throw healthError
+      }
+    }
+    if (response.status >= 500 && !isJson) {
+      throw new Error('The API is unavailable. Configure DATABASE_URL and SESSION_SECRET in .env, start PostgreSQL, then run npm run db:migrate.')
+    }
+    throw new Error(result.error || 'Could not start a secure session.')
+  }
   csrfToken = result.token
   return csrfToken
 }
@@ -47,7 +67,9 @@ export async function api(path, options = {}) {
     if (response.status >= 500 && !isJson) {
       throw new Error('The API is unavailable. Configure DATABASE_URL and SESSION_SECRET in .env, start PostgreSQL, then run npm run db:migrate.')
     }
-    throw new Error(result.error || 'The request could not be completed.')
+    const error = new Error(result.error || 'The request could not be completed.')
+    error.details = result.details
+    throw error
   }
   return result
 }

@@ -8,6 +8,25 @@ A full-stack business workspace for Kenyan small businesses. The React frontend 
 - PostgreSQL 14+
 - npm
 
+## Project structure
+
+```text
+server/
+  app.js                 Express middleware and route composition
+  routes/                Auth, customers, products, invoices, expenses, reports, settings, users, integrations
+  middleware/            Session, CSRF, authorization, and audit helpers
+  lib/                   Validation schemas, money helpers, and database errors
+  db.js config.js         PostgreSQL pool and validated runtime configuration
+  schema.sql migrate.js   Database schema and migration runner
+src/
+  App.jsx                Application bootstrap and identity state
+  components/            Shared forms, tables, dialogs, icons, and content blocks
+  features/              Auth, workspace, dashboard, invoices, reports, settings, users, integrations
+  hooks/ lib/             Shared clock hook, API client, and display formatting
+```
+
+Feature endpoints are registered in focused route modules. Shared database and session middleware live outside those modules, and the React shell delegates page behavior to feature screens.
+
 ## Local setup
 
 1. Install dependencies with `npm install`.
